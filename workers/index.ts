@@ -345,10 +345,13 @@ async function streamToArrayBuffer(stream: ReadableStream, streamSize: number) {
 	return result;
 }
 
+// Buzones sin aviso a Slack (el correo se guarda igual).
+const SLACK_MUTED_MAILBOXES = new Set(["mlroseimpact@csec.mx", "cuenta4@csec.mx"]);
+
 // Emuniq Notify -> Slack. Fail-soft: never breaks mail delivery.
 async function notifySlack(env: Env, e: { mailboxId: string; messageId: string; from: string; subject: string }) {
 	if (!env.NOTIFY_TOKEN) return;
-	if (e.mailboxId.toLowerCase() === "mlroseimpact@csec.mx") return;
+	if (SLACK_MUTED_MAILBOXES.has(e.mailboxId.toLowerCase())) return;
 	try {
 		const res = await fetch("https://notify.emuniq.com/notify", {
 			method: "POST",
